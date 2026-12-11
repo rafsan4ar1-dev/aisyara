@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Collection · AISYARA</title>
+<meta name="description" content="Discover the AISYARA collections: elegant, syar'i Muslim wear with a story behind every design.">
+<link rel="icon" href="assets/brand/monogram-dark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="collection">
+
+<section class="phero" id="phero">
+  <div class="bg" id="pbg"></div>
+  <div class="copy">
+    <p class="eyebrow" id="pnum"></p>
+    <h1 class="h-display" id="ptitle"></h1>
+    <p class="tl" id="ptag"></p>
+  </div>
+  <div class="scroll-cue"></div>
+</section>
+
+<section class="sec--tight">
+  <div class="container story">
+    <div><p class="eyebrow reveal">The story</p><h2 class="h-display reveal d1" id="sTitle"></h2><span class="rule reveal d2"></span></div>
+    <div id="sBody"></div>
+  </div>
+</section>
+
+<div class="selector" id="selector"><div class="row" id="chips"></div></div>
+
+<section class="pieces"><div class="container" id="pieces"></div></section>
+
+<section class="sec sec--cream" id="moodSec" hidden>
+  <div class="container mood">
+    <img class="reveal-img" id="moodImg" alt="Collection moodboard">
+    <div><p class="eyebrow reveal">Moodboard</p><h2 class="h-display reveal d1" style="font-size:clamp(40px,4.4vw,64px)">Colour drawn from <em>wings</em></h2><p class="reveal d2" style="color:var(--mocha);margin-top:18px;max-width:460px">Powder blue, pearl, blush, champagne, garnet and sage: the palette of the butterflies behind every Fly Away piece.</p></div>
+  </div>
+</section>
+
+<a class="next" id="next"><img alt=""><div class="c"><p class="eyebrow" style="color:rgba(255,255,255,.8)">Next collection</p><h3 id="nextName"></h3><span class="link" style="margin-top:20px">Discover</span></div></a>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  const A=AIS,$=A.$,$$=A.$$;
+  const q=new URLSearchParams(location.search);
+  const col=A.col(q.get('c'))||A.collections[0];
+  const items=A.products.filter(p=>p.collection===col.id);
+  document.title=`${col.name} · AISYARA`;
+
+  // hero
+  $('#pbg').innerHTML=col.hero.map(f=>`<img src="${A.img(f)}" alt="">`).join('');
+  $('#pnum').textContent=`Collection /${col.num} · ${items.length} pieces`;
+  const t=$('#ptitle'); t.textContent=col.name; if(col.script) t.className='script';
+  $('#ptag').textContent=col.tagline;
+  $('#sTitle').innerHTML=col.name.replace(/(\S+)$/,'<em>$1</em>');
+  $('#sBody').innerHTML=col.story.map((s,n)=>`<p class="reveal d${n+1} ${n?'':'lead'}">${s}</p>`).join('');
+  if(col.moodboard){ $('#moodSec').hidden=false; $('#moodImg').src=A.img(col.moodboard); }
+
+  // short name for chips: drop the collection prefix
+  const short=p=>p.name.replace(/^Sun Rising in /,'').replace(' · ',' ');
+
+  // chips
+  const chips=$('#chips');
+  chips.innerHTML=`<span class="sel-count">${items.length} pieces</span>`+
+    items.map(p=>`<button class="chip" data-id="${p.id}">${short(p)}${A.priceOf(p).off?'<span class="s">SALE</span>':''}</button>`).join('')+
+    `<button class="chip chip--all" data-id="all">View all</button>`;
+
+  // pieces
+  const sizeGuide='S fits bust up to 96 cm · M up to 102 cm · L up to 108 cm · XL up to 116 cm. Loose, syar\'i cut. Unsure? Message us your measurements on WhatsApp.';
+  $('#pieces').innerHTML=items.map(p=>{
+    const r=A.priceOf(p);
+    return `<article class="piece" id="${p.id}" data-id="${p.id}">
+      <div class="gal">
+        <div class="thumbs">${p.images.map((im,n)=>`<button class="${n?'':'on'}" data-i="${n}" aria-label="Image ${n+1}"><img src="${A.img(im)}" alt="" loading="lazy"></button>`).join('')}</div>
+        <div class="main"><img src="${A.img(p.images[0])}" alt="${p.name}" loading="lazy"><span class="idx">01 / ${String(p.images.length).padStart(2,'0')}</span>
+          ${p.images.length>1?`<div class="nav-arrows"><button data-step="-1" aria-label="Previous">&#8592;</button><button data-step="1" aria-label="Next">&#8594;</button></div>`:''}</div>
+      </div>
+      <div class="details">
+        <p class="eyebrow"><span>${col.name}</span><span>${p.type.includes('Limited')?'· Limited edition':''}</span></p>
+        <div><h2>${p.name}</h2><p class="type">${p.type}</p></div>
+        <div class="pp">${r.was?`<s>${A.fmt(r.was)}</s><span class="now">${A.fmt(r.price)}</span><span class="off">${A.sale.name} −${r.off}%</span>`:A.fmt(r.price)}</div>
+        <p class="desc">${p.desc}</p>
+        <div>
+          <div class="opt"><label>Colour <b class="cv">${p.colors[0]}</b></label><div class="opts" data-opt="color">${p.colors.map((c,n)=>`<button class="${n?'':'on'}" data-v="${c}">${c}</button>`).join('')}</div></div>
+          <div class="opt"><label>Size <b class="sv">${p.sizes.length===1?p.sizes[0]:'Select'}</b></label><div class="opts" data-opt="size">${p.sizes.map(s=>`<button class="${p.sizes.length===1?'on':''}" data-v="${s}">${s}</button>`).join('')}</div></div>
+          <div class="buy">
+            <div class="qty"><button data-qd="-1" aria-label="Decrease">&minus;</button><span class="qv">1</span><button data-qd="1" aria-label="Increase">+</button></div>
+            <button class="btn" data-act="add">Add to bag</button>
+            <button class="btn btn--solid" data-act="buy">Buy now</button>
+          </div>
+        </div>
+        <div class="assure">
+          <details><summary>Fabric &amp; care</summary><p>${col.id==='sun-rising'?'Silk. ':''}Gentle hand wash or dry clean. Steam on low heat, never wring. Store hanging, away from direct sun.</p></details>
+          <details><summary>Size guide</summary><p>${sizeGuide}</p></details>
+          <details><summary>Delivery &amp; exchange</summary><p>Ships from East Jakarta within 1 to 3 working days, nationwide and worldwide. Size exchange within 7 days of delivery, unworn with tags.</p></details>
+        </div>
+      </div>
+    </article>`;}).join('');
+
+  // gallery behaviour
+  $$('.piece').forEach(el=>{
+    const p=A.byId(el.dataset.id); let gi=0;
+    const main=el.querySelector('.main img'), idx=el.querySelector('.idx');
+    const show=n=>{ gi=(n+p.images.length)%p.images.length; main.classList.add('fade');
+      setTimeout(()=>{ main.src=A.img(p.images[gi]); main.onload=()=>main.classList.remove('fade'); },250);
+      el.querySelectorAll('.thumbs button').forEach((b,k)=>b.classList.toggle('on',k===gi));
+      idx.textContent=`${String(gi+1).padStart(2,'0')} / ${String(p.images.length).padStart(2,'0')}`; };
+    el.querySelectorAll('.thumbs button').forEach(b=>b.onclick=()=>show(+b.dataset.i));
+    el.querySelectorAll('[data-step]').forEach(b=>b.onclick=e=>{e.stopPropagation();show(gi+ +b.dataset.step);});
+    el.querySelector('.main').addEventListener('click',e=>{ if(!e.target.closest('button')) A.zoom(main.src); });
+    // swipe
+    let sx=null; el.querySelector('.main').addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+    el.querySelector('.main').addEventListener('touchend',e=>{ if(sx===null)return; const dx=e.changedTouches[0].clientX-sx; if(Math.abs(dx)>40) show(gi+(dx<0?1:-1)); sx=null; });
+    // options
+    el.querySelectorAll('.opts').forEach(g=>g.addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b)return;
+      g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+      el.querySelector(g.dataset.opt==='color'?'.cv':'.sv').textContent=b.dataset.v;
+      const ci=(A.colorImages[p.id]||{})[b.dataset.v]; if(g.dataset.opt==='color'&&ci!==undefined) show(ci); }));
+    let qty=1; el.querySelectorAll('[data-qd]').forEach(b=>b.onclick=()=>{ qty=Math.max(1,qty+ +b.dataset.qd); el.querySelector('.qv').textContent=qty; });
+    el.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>{
+      const color=el.querySelector('[data-opt=color] .on')?.dataset.v, size=el.querySelector('[data-opt=size] .on')?.dataset.v;
+      if(!size){ const sv=el.querySelector('.sv'); sv.textContent='Please choose a size'; sv.style.color='#9b3d33'; setTimeout(()=>{sv.style.color='';},1800); return; }
+      b.dataset.act==='buy'? A.buyNow(p.id,color,size,qty) : A.add(p.id,color,size,qty);
+    });
+  });
+
+  // single-open selector with View all
+  const pieces=$$('.piece'), chipBtns=$$('.chip',chips);
+  function open(id,scroll){
+    chipBtns.forEach(c=>c.classList.toggle('on',c.dataset.id===id));
+    pieces.forEach((el,n)=>{ const on= id==='all' || el.dataset.id===id; el.classList.toggle('open',on); });
+    const sel=chipBtns.find(c=>c.dataset.id===id); if(sel){ const row=chips; row.scrollTo({left:sel.offsetLeft-row.clientWidth/2+sel.offsetWidth/2,behavior:'smooth'}); }
+    history.replaceState(null,'',`?c=${col.id}${id==='all'?'&view=all':`&p=${id}`}`);
+    if(scroll){ const top=$('#pieces').getBoundingClientRect().top+scrollY-($('#selector').offsetHeight+130); scrollTo({top,behavior:'smooth'}); }
+  }
+  chipBtns.forEach(c=>c.onclick=()=>open(c.dataset.id,true));
+  const start=q.get('view')==='all'?'all':(items.find(p=>p.id===q.get('p'))?q.get('p'):items[0].id);
+  open(start,false);
+  if(q.get('p')) setTimeout(()=>{ const top=$('#pieces').getBoundingClientRect().top+scrollY-($('#selector').offsetHeight+130); scrollTo({top,behavior:'smooth'}); },700);
+
+  // next collection
+  const ni=(A.collections.indexOf(col)+1)%A.collections.length, nx=A.collections[ni];
+  $('#next').href=`collection.html?c=${nx.id}`; $('#next img').src=A.img(nx.hero[1]||nx.cover); $('#nextName').textContent=nx.name;
+  if(nx.script) $('#nextName').style.fontFamily='var(--script)';
+  A.observe();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop · AISYARA</title>
+<meta name="description" content="Shop AISYARA: silk abayas, dresses, culottes, hijabs and brass brooches. Elegant, dignified Muslim wear.">
+<link rel="icon" href="assets/brand/monogram-dark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop" data-header="solid">
+
+<section class="sec--tight" style="padding-top:calc(var(--bar) + 150px)">
+  <div class="container">
+    <div class="col-head" style="margin-bottom:40px">
+      <div><p class="eyebrow">The Boutique</p><h1 class="h-display" style="font-size:clamp(50px,7vw,110px)" id="shopTitle">Shop <em>all</em></h1></div>
+      <p style="max-width:380px;color:var(--mocha)">Every piece is made in limited runs from silk and carefully chosen fabrics. Sizes S to XL, hijabs and brooches in one size.</p>
+    </div>
+    <div class="filters" id="filters"></div>
+    <div class="p-grid" id="grid"></div>
+  </div>
+</section>
+
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function(){
+  const A=AIS,$=A.$,$$=A.$$;
+  const q=new URLSearchParams(location.search);
+  let filter=q.get('sale')&&A.saleLive()?'sale':(q.get('c')||'all'), sort='featured';
+  const opts=[['all','All'],...A.collections.map(c=>[c.id,c.name])];
+  if(A.saleLive()) opts.push(['sale',A.sale.name+' Sale']);
+  $('#filters').innerHTML=opts.map(([k,v])=>`<button data-f="${k}">${v}</button>`).join('')+
+    `<span class="sp"></span><select id="sort" aria-label="Sort"><option value="featured">Featured</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>`;
+  function render(){
+    $$('[data-f]').forEach(b=>b.classList.toggle('on',b.dataset.f===filter));
+    let list=A.products.filter(p=> filter==='all'||p.collection===filter||(filter==='sale'&&A.priceOf(p).off));
+    if(sort!=='featured') list=[...list].sort((a,b)=>(A.priceOf(a).price-A.priceOf(b).price)*(sort==='low'?1:-1));
+    $('#grid').innerHTML=list.map((p,i)=>A.card(p,i)).join('');
+    $('#shopTitle').innerHTML= filter==='all'?'Shop <em>all</em>': filter==='sale'? `${A.sale.name} <em>Sale</em>` : A.col(filter).name.replace(/(\S+)$/,'<em>$1</em>');
+  }
+  $('#filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]'); if(b){filter=b.dataset.f; render();}});
+  $('#sort').onchange=e=>{sort=e.target.value; render();};
+  render();
+})();
+</script>
+</body>
+</html>
